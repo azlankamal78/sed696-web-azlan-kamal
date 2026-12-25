@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SED696 Azlan Kamal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Oswald:wght@400;600&family=Public+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: energetic but orderly, like a well-run meet's officials' desk.
+   IDEA: an athletics track: each topic is a hurdle you clear on the way to the finish.
+   PICTURE: a tartan track band with 11 numbered hurdles lighting up as topics are studied.
+   COLOUR and TYPE: tartan red, ink, hi-vis lime accent; Barlow Condensed (scoreboard) + Barlow.
+   LAYOUT: track band with tabs, then one working view per tab at up to 1180px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161b);--panel:light-dark(#f4f1ee,#1e2128);--line:light-dark(#ded8d2,#30343d);--ink:light-dark(#1b1f27,#eceae6);--mute:light-dark(#5d626c,#a4a8b0);--red:light-dark(#b93a27,#cf5340);--redd:light-dark(#8f2a1b,#a63c2c);--hi:#d6f03a;--ok:light-dark(#1f7a4d,#5cc98f);--warn:light-dark(#b26b00,#f0a83a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0 0 .4em;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}.btn.s{min-height:36px;padding:4px 10px;font-size:14px;border-width:1px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px;width:100%}
+.mute{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff;padding:22px 0 0}
+.top h1{font-size:clamp(34px,5vw,52px);margin:0}
+.top .sub{opacity:.9;margin:4px 0 0}
+.trk{position:relative;height:170px;margin-top:14px}
+.trk svg{position:absolute;inset:0;width:100%;height:100%}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;padding-top:6px}
+.tabs a{color:#fff;text-decoration:none;font:700 20px "Barlow Condensed",sans-serif;padding:10px 18px;border-radius:8px 8px 0 0;min-height:44px}
+.tabs a[aria-current=true]{background:var(--bg);color:var(--ink)}
+.who{font-size:14px;opacity:.9}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end">
+   <div><h1>SED696 Event Lab</h1><p class="sub">Sports Event Management · Pengurusan Acara Sukan · Faculty of Education, UiTM</p></div>
+   <div class="who" id="who">Clear the 11 hurdles: study each topic and pass its quiz.</div>
+  </div>
+ </div>
+ <div class="trk" id="trk" role="img" aria-label="Progress track with 11 topic hurdles"><svg id="trksvg"></svg></div>
+ <div class="wrap"><nav class="tabs" id="tabs">
+  <a href="#learn">Learn</a><a href="#slides">Lecture slides</a><a href="#quiz">Quiz</a><a href="#planner">Event planner</a><a href="#hub">Course hub</a>
+ </nav></div>
+</header>
+
+<style>
+main{padding:28px 0 64px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;text-align:left;width:100%;color:inherit}
+.card .n{font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.card.done .n{color:var(--ok)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--line);margin-right:6px}
+.tag.ok{background:var(--ok);color:#fff}
+.topic{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.topic{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:18px;max-width:68ch}
+.pts{padding-left:1.2em}.pts li{margin:.45em 0}
+.flash{display:grid;gap:10px}
+.fc{border:2px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;background:var(--bg);text-align:left;min-height:64px;width:100%}
+.fc b{font:700 20px "Barlow Condensed",sans-serif}
+.fc.open{border-color:var(--red)}
+.act{background:var(--panel);border-left:4px solid var(--hi);padding:14px 16px;border-radius:0 10px 10px 0;margin:18px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<main class="wrap">
+<section class="view" id="v-learn"></section>
+
+<style>
+.qbox{max-width:760px}
+.qopt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;min-height:48px}
+.qopt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.qopt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.big{font:700 clamp(48px,9vw,88px)/1 "Barlow Condensed",sans-serif;color:var(--red)}
+</style>
+<section class="view" id="v-quiz"></section>
+
+<style>
+.sl{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px}
+@media(max-width:860px){.sl{grid-template-columns:minmax(0,1fr)}.sl .toc{display:none}}
+@media(min-width:861px){#sltopic{display:none}}
+.toc{display:flex;flex-direction:column;gap:4px;max-height:640px;overflow:auto}
+.toc button{text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;min-height:44px;cursor:pointer;font-weight:600;color:var(--ink)}
+.toc button[aria-current=true]{background:var(--red);color:#fff}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#1b1f27;border-radius:10px;overflow:hidden;box-shadow:0 2px 12px rgb(0 0 0/.12)}
+.stage>div{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.stage:fullscreen{border-radius:0;display:flex;align-items:center;background:#000}
+.sbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.sbar .ct{margin-left:auto;font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.strip button{flex:none;width:150px;text-align:left;font-size:13px;line-height:1.3;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px;min-height:56px;cursor:pointer;color:var(--ink)}
+.strip button[aria-current=true]{border:2px solid var(--red)}
+</style>
+<section class="view" id="v-slides"></section>
+
+<style>
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+.steps button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.steps button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.stat{background:var(--panel);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font:700 34px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.chip{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:700;color:#fff}
+.mx{display:grid;grid-template-columns:24px repeat(5,minmax(0,1fr));gap:3px;max-width:340px;font-size:13px}
+.mx div{aspect-ratio:1;display:grid;place-items:center;border-radius:4px;font-weight:700}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk input{width:22px;min-height:22px;height:22px;flex:none;margin-top:2px}
+pre.out{white-space:pre-wrap;background:var(--panel);padding:14px;border-radius:10px;font-size:14px;max-height:420px;overflow:auto}
+@media(max-width:600px){.ed td{display:block;border:0;padding:3px 0}.ed tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.ed thead{display:none}}
+</style>
+<section class="view" id="v-planner"></section>
+
+<style>
+.hub{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.hub{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border-radius:12px;padding:18px;margin-bottom:20px}
+.tl{display:grid;gap:10px}
+.tl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:start}
+.tl .wk{font:700 26px/1 "Barlow Condensed",sans-serif;color:var(--red);white-space:nowrap}
+.post{border-top:1px solid var(--line);padding:10px 0}
+.lb{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center}
+.lb .rk{font:700 20px "Barlow Condensed",sans-serif;color:var(--red)}
+.note{font-size:14px;color:var(--mute)}
+</style>
+<section class="view" id="v-hub"></section>
+</main>
+
+<script src="content.js"></script>
+<script src="slides.js"></script>
+<script>
+{
+const C = window.SED, T = C.topics;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM = n => 'RM' + (Math.round(+n || 0)).toLocaleString('en-MY');
+const blankPlan = () => ({name:'',type:'',cat:'',target:'',size:'',date:'',venue:'',mission:'',objectives:'',income:[['',0]],expense:[['',0]],cont:10,be:{fixed:0,fee:0,vc:0},risks:[],sheet:[],chk:{},spons:[],promo:[]});
+let S = {v:2, studied:{}, best:{}, plan:blankPlan()};
+try { const raw = localStorage.getItem('sed696'); if (raw) { const o = JSON.parse(raw); S = Object.assign(S, o); S.v = o.v || 0; } } catch(e) {}
+function migrateS(){ if (S.v) return; const M = C.migrate||{}, nb={}, ns={};
+  Object.entries(S.best||{}).forEach(([k,v])=>{ const n=M[k]||k; nb[n]=(nb[n]||0)+v; });
+  Object.keys(S.studied||{}).forEach(k=>{ ns[M[k]||k]=true; });
+  S.best=nb; S.studied=ns; S.v=2; try{ localStorage.setItem('sed696', JSON.stringify(S)); }catch(e){} }
+migrateS();
+let db = null, user = null, uid = null, lecturer = false, saveT = null;
+
+function save(){
+  try { localStorage.setItem('sed696', JSON.stringify(S)); } catch(e) {}
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    if (!db || !uid) return;
+    try { await db.collection('data/users/' + uid).doc('progress').set({s: JSON.stringify(S), at: Date.now()}); } catch(e) {}
+    pushScore();
+  }, 1200);
+}
+const points = () => Object.values(S.best).reduce((a,b)=>a+b,0) + 2*Object.keys(S.studied).length;
+const qlen = id => { const t=T.find(x=>x.id===id); return t?t.quiz.length:5; };
+const cleared = id => S.studied[id] && (S.best[id]||0) >= Math.ceil(qlen(id)*0.8);
+
+/* ---------- Track picture ---------- */
+const svg = $('#trksvg');
+function drawTrack(){
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const lanes = 4, top = 18, lh = (H - top - 30) / lanes;
+  let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="var(--redd)"/>`;
+  for (let i=0;i<=lanes;i++) s += `<line x1="0" x2="${W}" y1="${top+i*lh}" y2="${top+i*lh}" stroke="#fff" stroke-opacity=".75" stroke-width="2"/>`;
+  const pad = Math.max(30, W*0.04), step = (W - pad*2) / (T.length-1), narrow = W < 520;
+  T.forEach((t,i) => {
+    const x = pad + i*step, lane = i % lanes, y = top + lane*lh + lh*0.25, done = cleared(t.id), part = S.studied[t.id] || S.best[t.id] != null;
+    const col = done ? 'var(--hi)' : part ? '#ffd7cf' : '#ffffff';
+    const hw = Math.min(26, step*0.55);
+    s += `<g style="cursor:pointer" data-go="${t.id}"><title>${esc(t.title)}</title>
+      <rect x="${x-hw/2-4}" y="${top+lane*lh+2}" width="${hw+8}" height="${lh-4}" fill="transparent"/>
+      <rect x="${x-hw/2}" y="${y}" width="${hw}" height="6" rx="2" fill="${col}"/>
+      <rect x="${x-hw/2}" y="${y}" width="3" height="${lh*0.55}" fill="${col}"/><rect x="${x+hw/2-3}" y="${y}" width="3" height="${lh*0.55}" fill="${col}"/>
+      <rect x="${x-hw/2-3}" y="${y+lh*0.55}" width="9" height="3" fill="${col}"/><rect x="${x+hw/2-6}" y="${y+lh*0.55}" width="9" height="3" fill="${col}"/></g>`;
+    s += `<text x="${x}" y="${H-10}" text-anchor="middle" fill="${done?'var(--hi)':'#fff'}" font-family="Barlow Condensed" font-weight="700" font-size="${narrow?13:17}">${i+1}</text>`;
+  });
+  const n = T.filter(t=>cleared(t.id)).length;
+  s += `<text x="${W-pad/2}" y="${top-4}" text-anchor="end" fill="#fff" font-family="Barlow" font-size="13">${n} of ${T.length} cleared</text>`;
+  svg.innerHTML = s;
+}
+const ro = new ResizeObserver(drawTrack); ro.observe(svg);
+svg.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) location.hash = g.dataset.go; });
+
+/* ---------- Learn ---------- */
+function renderLearn(tid){
+  const v = $('#v-learn');
+  if (!tid){
+    v.innerHTML = `<h2>Eleven topics, one finish line</h2><p class="lead mute">The topics follow the SED696 syllabus. A hurdle turns lime once you mark the topic as studied and score at least 80% in its quiz.</p>
+    <div class="grid">${T.map((t,i)=>`<button class="card ${cleared(t.id)?'done':''}" data-t="${t.id}"><div class="n">${String(i+1).padStart(2,'0')}</div><h3 style="margin:.3em 0">${esc(t.title)}</h3>
+    <span class="tag">${t.clo}</span>${S.studied[t.id]?'<span class="tag ok">Studied</span>':''}${S.best[t.id]!=null?`<span class="tag">Quiz ${S.best[t.id]}/${qlen(t.id)}</span>`:''}</button>`).join('')}</div>`;
+    return;
+  }
+  const i = T.findIndex(t=>t.id===tid), t = T[i];
+  v.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><a href="#learn" class="btn s" style="text-decoration:none;display:inline-flex;align-items:center">← All topics</a>
+   <div class="row">${i>0?`<a class="btn s" style="text-decoration:none;display:inline-flex;align-items:center" href="#${T[i-1].id}">Previous</a>`:''}${i<13?`<a class="btn s" style="text-decoration:none;display:inline-flex;align-items:center" href="#${T[i+1].id}">Next</a>`:''}</div></div>
+  <p class="mute" style="margin:0">Topic ${i+1} · ${t.clo}</p><h2>${esc(t.title)}</h2>${t.syl&&t.syl.length?`<p class="small" style="margin:-4px 0 14px"><b>Syllabus:</b> ${t.syl.map(esc).join(' · ')}</p>`:''}
+  <div class="topic"><div><p class="lead">${esc(t.summary)}</p><h3>Key points</h3><ul class="pts">${t.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+   <div class="act"><b>Apply it</b><br>${esc(t.act)}</div>
+   <div class="row"><button class="btn ${S.studied[t.id]?'':'p'}" id="mark">${S.studied[t.id]?'Studied ✓ (undo)':'Mark as studied'}</button><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="#quiz" data-q="${t.id}">Take the topic quiz</a>${SLMAP[t.id]?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#slides-${t.id}">Lecture slides</a>`:''}</div></div>
+   <div><h3>Key terms</h3><p class="small mute">Tap a card to reveal its meaning.</p><div class="flash">${t.terms.map(([k,d])=>`<button class="fc"><b>${esc(k)}</b><div class="d" hidden>${esc(d)}</div></button>`).join('')}</div></div></div>`;
+  v.querySelectorAll('.fc').forEach(b=>b.onclick=()=>{b.classList.toggle('open');b.querySelector('.d').hidden=!b.classList.contains('open')});
+  $('#mark').onclick=()=>{ if(S.studied[t.id]) delete S.studied[t.id]; else S.studied[t.id]=true; save(); drawTrack(); renderLearn(tid); };
+  v.querySelector('[data-q]').onclick=()=>{ Q.pending = t.id; };
+  window.scrollTo({top:0});
+}
+/* ---------- Lecture slides ---------- */
+const SL = window.SLIDES || {slides:[],sections:[],css:''};
+const SLMAP = {t2:'t2',t3:'t3',t4:'t4',t5:'t5',t6:'t6',t8:'t8',t9:'t10',t10:'t12',t11:'t14'};
+let si = 0, slRO = null;
+function secName(k){ const s=SL.sections.find(x=>x.key===k); return s?s.desc:''; }
+function renderSlides(start){
+  const v=$('#v-slides');
+  if(!SL.slides.length){ v.innerHTML='<h2>Lecture slides</h2><p class="mute">Slides could not be loaded.</p>'; return; }
+  if(start){ const k=SL.slides.findIndex(x=>x.id===start); if(k>=0) si=k; }
+  else { try{ const k=+localStorage.getItem('sed696-slide'); if(k>=0&&k<SL.slides.length) si=k; }catch(e){} }
+  v.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:12px"><div><h2 style="margin:0">Lecture slides</h2><p class="mute" style="margin:4px 0 0">Dr Azlan Ahmad Kamal’s notes, in syllabus order. Use the arrow keys or the buttons; go full screen to present or to read on a phone held sideways.</p></div>
+  <select id="sltopic" aria-label="Jump to topic" style="width:auto;max-width:100%">${SL.sections.map(s=>`<option value="${esc(s.start)}">${esc(s.desc.replace(/:.*$/,''))}${s.desc.includes(':')?' · '+esc(s.desc.split(':')[1].trim()):''}</option>`).join('')}</select></div>
+  <div class="sl"><nav class="toc" id="sltoc" aria-label="Topics">${SL.sections.map(s=>`<button data-go="${esc(s.start)}" data-k="${esc(s.key)}">${esc(s.desc.split(':').pop().trim())}</button>`).join('')}</nav>
+  <div><div class="stage" id="stage"><div id="slhost"></div></div>
+  <div class="sbar"><button class="btn s" id="slprev">← Previous</button><button class="btn s p" id="slnext">Next →</button><button class="btn s" id="slans" hidden>Show answers</button><button class="btn s" id="slfull">Full screen</button><span class="ct small mute" id="slct"></span></div>
+  <div class="strip" id="slstrip"></div></div></div>`;
+  const host=$('#slhost'); const root=host.attachShadow({mode:'open'});
+  const stage=$('#stage');
+  const fit=()=>{ const w=stage.clientWidth,h=stage.clientHeight; const sc=Math.min(w/1920,h/1080); host.style.transform=`translate(${(w-1920*sc)/2}px,${(h-1080*sc)/2}px) scale(${sc})`; };
+  if(slRO) slRO.disconnect(); slRO=new ResizeObserver(fit); slRO.observe(stage);
+  const show=()=>{
+    const s=SL.slides[si]; root.innerHTML=`<style>${SL.css}</style>`+s.html; host.classList.remove('show');
+    const isQ=/-check$/.test(s.id); const a=$('#slans'); a.hidden=!isQ; a.textContent='Show answers';
+    $('#slct').textContent=`Slide ${si+1} of ${SL.slides.length}`;
+    $('#slprev').disabled=si===0; $('#slnext').disabled=si===SL.slides.length-1;
+    $('#sltopic').value=(SL.sections.find(x=>x.key===s.sec)||{}).start||'';
+    v.querySelectorAll('#sltoc button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===s.sec));
+    const same=SL.slides.map((x,k)=>[x,k]).filter(([x])=>x.sec===s.sec);
+    $('#slstrip').innerHTML=same.map(([x,k])=>`<button data-i="${k}" aria-current="${k===si}">${esc(x.title)}</button>`).join('');
+    const cur=$('#slstrip [aria-current=true]'); if(cur) cur.scrollIntoView({block:'nearest',inline:'nearest'});
+    try{ localStorage.setItem('sed696-slide',si); }catch(e){}
+    fit();
+  };
+  const go=k=>{ si=Math.max(0,Math.min(SL.slides.length-1,k)); show(); };
+  $('#slprev').onclick=()=>go(si-1); $('#slnext').onclick=()=>go(si+1);
+  $('#slans').onclick=()=>{ const on=host.classList.toggle('show'); $('#slans').textContent=on?'Hide answers':'Show answers'; };
+  $('#slfull').onclick=async()=>{ try{ if(document.fullscreenElement) await document.exitFullscreen(); else await stage.requestFullscreen(); }catch(e){ $('#slfull').textContent='Full screen not available here'; } };
+  $('#sltopic').onchange=e=>go(SL.slides.findIndex(x=>x.id===e.target.value));
+  v.querySelector('#sltoc').onclick=e=>{ const b=e.target.closest('[data-go]'); if(b) go(SL.slides.findIndex(x=>x.id===b.dataset.go)); };
+  $('#slstrip').onclick=e=>{ const b=e.target.closest('[data-i]'); if(b) go(+b.dataset.i); };
+  stage.onclick=()=>go(si+1);
+  show();
+}
+document.addEventListener('keydown', e=>{
+  if(route()!=='slides'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); $('#slnext')?.click(); }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); $('#slprev')?.click(); }
+});
+
+$('#v-learn').addEventListener('click', e=>{ const c=e.target.closest('[data-t]'); if(c) location.hash=c.dataset.t; });
+
+/* ---------- Quiz ---------- */
+const Q = {pending:null, set:null, i:0, score:0, picked:null, key:null};
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+function startQuiz(key){
+  let pool;
+  if (key==='mid') pool = shuffle(T.slice(0,10).flatMap(t=>t.quiz.map(q=>({...q,t:t.id})))).slice(0,30);
+  else if (key==='all') pool = shuffle(T.flatMap(t=>t.quiz.map(q=>({...q,t:t.id})))).slice(0,25);
+  else pool = shuffle(T.find(t=>t.id===key).quiz.map(q=>({...q,t:key})));
+  Object.assign(Q,{set:pool,i:0,score:0,picked:null,key});
+  renderQuiz();
+}
+function renderQuiz(){
+  const v = $('#v-quiz');
+  if (Q.pending){ const k=Q.pending; Q.pending=null; startQuiz(k); return; }
+  if (!Q.set){
+    v.innerHTML = `<h2>Test yourself</h2><p class="lead mute">Pick one topic, or sit a practice paper. Your best topic score counts towards the class leaderboard.</p>
+    <div class="row" style="margin-bottom:18px"><button class="btn p" data-k="mid">Week 13 test practice: Topics 1–10 (30 questions)</button><button class="btn" data-k="all">Full revision: all topics (25 questions)</button></div>
+    <div class="grid">${T.map((t,i)=>`<button class="card" data-k="${t.id}"><div class="n">${i+1}</div><b>${esc(t.title)}</b><div class="small mute">${S.best[t.id]!=null?`Best: ${S.best[t.id]}/${qlen(t.id)}`:'Not attempted'}</div></button>`).join('')}</div>`;
+    v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.k));
+    return;
+  }
+  const n = Q.set.length;
+  if (Q.i >= n){
+    const pct = Math.round(Q.score/n*100);
+    if (T.some(t=>t.id===Q.key)) { S.best[Q.key] = Math.max(S.best[Q.key]||0, Q.score); save(); drawTrack(); }
+    v.innerHTML = `<div class="qbox"><p class="mute">Result</p><div class="big">${Q.score}/${n}</div><p class="lead">${pct>=80?'Excellent — you have this topic under control.':pct>=50?'A pass. Review the explanations and try again to clear the hurdle.':'Go back to the notes and key terms, then try again.'}</p>
+    <div class="row"><button class="btn p" id="again">Try again</button><button class="btn" id="back">Choose another quiz</button>${T.some(t=>t.id===Q.key)?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#${Q.key}">Back to notes</a>`:''}</div></div>`;
+    $('#again').onclick=()=>startQuiz(Q.key); $('#back').onclick=()=>{Q.set=null;renderQuiz();};
+    return;
+  }
+  const q = Q.set[Q.i], tn = T.findIndex(t=>t.id===q.t)+1;
+  v.innerHTML = `<div class="qbox"><div class="row" style="justify-content:space-between"><span class="mute small">Question ${Q.i+1} of ${n} · Topic ${tn}</span><span class="small">Score ${Q.score}</span></div>
+  <div class="bar" style="margin:8px 0 18px"><i style="width:${Q.i/n*100}%"></i></div>
+  <h3 style="font-size:26px">${esc(q.q)}</h3><div id="opts">${q.o.map((o,j)=>`<button class="qopt" data-j="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join('')}</div>
+  <div id="fb"></div><div class="row" style="margin-top:12px"><button class="btn" id="quit">Leave quiz</button></div></div>`;
+  $('#quit').onclick=()=>{Q.set=null;renderQuiz();};
+  v.querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{
+    if (Q.picked!=null) return; const j=+b.dataset.j; Q.picked=j; if (j===q.a) Q.score++;
+    v.querySelectorAll('.qopt').forEach(x=>{const k=+x.dataset.j; if(k===q.a) x.classList.add('right'); else if(k===j) x.classList.add('wrong'); x.disabled=true;});
+    $('#fb').innerHTML = `<div class="act"><b>${j===q.a?'Correct.':'Not quite.'}</b> ${esc(q.why)}</div><button class="btn p" id="nx">${Q.i+1<n?'Next question':'See result'}</button>`;
+    $('#nx').onclick=()=>{Q.i++;Q.picked=null;renderQuiz();}; $('#nx').focus();
+  });
+}
+
+/* ---------- Planner ---------- */
+const STEPS = ['Basics','Budget','Risk','Run sheet','Logistics','Sponsors & promotion','Summary'];
+let step = 0;
+const CHK = {
+ 'Registration':['Entry form and eligibility rules ready','Closing date and fee set','Start lists / heat sheets prepared'],
+ 'Equipment, uniform and supplies':['Inventory checked and gaps listed','Equipment tested before the day','Officials\' and volunteers\' vests or uniforms'],
+ 'Transportation':['Bus or transport booked','Parental consent collected','Parking and drop-off zones marked'],
+ 'Venue':['Venue booking confirmed in writing','Site inspection done','Layout plan drawn with exits'],
+ 'Safety and crowd':['First-aid post and ambulance access','Emergency and lost-child procedure briefed','Stewards / marshals briefed'],
+ 'Awards and recognition':['Medals, trophies and certificates ordered','Prize-giving order and presenters set','Thank-you for sponsors and volunteers'],
+ 'Approvals and PR':['School or authority approval obtained','Spokesperson named','Post-event report planned']
+};
+const P = () => S.plan;
+const sum = rows => rows.reduce((a,r)=>a+(+r[1]||0),0);
+const rc = s => s>=15?'#b3261e':s>=8?'#c77700':'#2e7d4f';
+function editor(key, cols, add){
+  const rows = P()[key];
+  return `<table class="ed"><thead><tr>${cols.map(c=>`<th class="${c.t==='n'?'num':''}">${c.h}</th>`).join('')}<th></th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr>${cols.map((c,j)=>`<td class="${c.t==='n'?'num':''}">${c.t==='s'?`<select aria-label="${c.h}" data-k="${key}" data-i="${i}" data-j="${j}">${c.o.map(o=>`<option ${String(r[j])===String(o)?'selected':''}>${o}</option>`).join('')}</select>`
+    : c.t==='x' ? `<span class="chip" style="background:${rc(r[1]*r[2])}">${r[1]*r[2]}</span>`
+    : `<input aria-label="${c.h}" ${c.t==='n'?'type="number" min="0" inputmode="decimal" style="text-align:right;max-width:140px"':''} data-k="${key}" data-i="${i}" data-j="${j}" value="${esc(r[j])}" placeholder="${c.ph||''}">`}</td>`).join('')}
+   <td><button class="btn s" data-del="${key}" data-i="${i}" aria-label="Remove row">✕</button></td></tr>`).join('')}</tbody></table>
+  <button class="btn s" style="margin-top:8px" data-add="${key}" data-row='${JSON.stringify(add)}'>+ Add row</button>`;
+}
+function renderPlanner(){
+  const v = $('#v-planner'), p = P();
+  let body = '';
+  if (step===0) body = `<div class="f2">${[['name','Event name','e.g. Kejohanan Olahraga Tahunan'],['type','Type of event','Competition, carnival, fun run…'],['cat','Category / level','Intra-school, inter-school, district…'],['target','Target group','Who is it for?'],['size','Expected participants',''],['date','Date',''],['venue','Venue','']].map(([k,l,ph])=>`<div><label for="f-${k}">${l}</label><input id="f-${k}" data-f="${k}" ${k==='size'?'type="number" min="0"':k==='date'?'type="date"':''} value="${esc(p[k])}" placeholder="${ph}"></div>`).join('')}</div>
+    <div style="margin-top:14px"><label for="f-mission">Mission</label><textarea id="f-mission" data-f="mission" rows="2">${esc(p.mission)}</textarea></div>
+    <div style="margin-top:14px"><label for="f-obj">SMART objectives (one per line)</label><textarea id="f-obj" data-f="objectives" rows="4">${esc(p.objectives)}</textarea></div>`;
+  if (step===1){
+    const inc=sum(p.income), exp=sum(p.expense), cont=exp*(+p.cont||0)/100, bal=inc-exp-cont, b=p.be, m=(+b.fee||0)-(+b.vc||0), be=m>0?Math.ceil((+b.fixed||0)/m):null;
+    body = `<div class="f2" style="margin-bottom:18px"><div class="stat">Total income<b>${RM(inc)}</b></div><div class="stat">Costs + ${p.cont}% contingency<b>${RM(exp+cont)}</b></div><div class="stat">Balance<b style="color:${bal>=0?'var(--ok)':'var(--red)'}">${RM(bal)}</b></div></div>
+    <div class="f2"><div><h3>Income</h3>${editor('income',[{h:'Source',ph:'e.g. PIBG allocation'},{h:'RM',t:'n'}],['',0])}</div><div><h3>Expenses</h3>${editor('expense',[{h:'Item',ph:'e.g. Medals'},{h:'RM',t:'n'}],['',0])}
+    <div style="margin-top:12px;max-width:200px"><label for="cont">Contingency %</label><input id="cont" type="number" min="0" max="30" value="${esc(p.cont)}"></div></div></div>
+    <div class="box" style="margin-top:22px"><h3>Break-even calculator</h3><p class="small mute">Break-even entries = fixed costs ÷ (fee − variable cost per entry)</p>
+    <div class="f2">${[['fixed','Fixed costs (RM)'],['fee','Fee per entry (RM)'],['vc','Variable cost per entry (RM)']].map(([k,l])=>`<div><label for="be-${k}">${l}</label><input id="be-${k}" type="number" min="0" data-be="${k}" value="${esc(b[k])}"></div>`).join('')}<div class="stat">Break-even<b>${be==null?'—':be+' entries'}</b></div></div></div>`;
+  }
+  if (step===2){
+    const cells = Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>p.risks.filter(x=>+x[1]===5-r&&+x[2]===c+1).length));
+    body = `<p class="mute">Score = likelihood × consequence (1–5 each). 15+ is high, 8–14 medium. Every hazard needs a control: avoid, reduce, transfer or retain.</p>
+    ${editor('risks',[{h:'Hazard',ph:'e.g. Heat illness'},{h:'Likelihood',t:'s',o:[1,2,3,4,5]},{h:'Consequence',t:'s',o:[1,2,3,4,5]},{h:'Score',t:'x'},{h:'Control measure',ph:'How will you control it?'}],['','3','3','',''])}
+    <h3 style="margin-top:22px">Risk matrix</h3><div class="mx">${cells.map((row,r)=>`<span style="align-self:center">${5-r}</span>`+row.map((n,c)=>`<div style="background:${rc((5-r)*(c+1))};color:#fff;opacity:${n?1:.35}">${n||''}</div>`).join('')).join('')}<span></span>${[1,2,3,4,5].map(n=>`<span style="text-align:center">${n}</span>`).join('')}</div><p class="small mute">Rows: likelihood. Columns: consequence. Numbers show how many hazards sit in each cell.</p>`;
+  }
+  if (step===3) body = `<p class="mute">Your minute-by-minute plan for the day. Rows sort by time; add buffer slots for delays.</p>${editor('sheet',[{h:'Time',ph:'08:00'},{h:'Activity',ph:'Opening ceremony'},{h:'Person in charge',ph:'Protocol'}],['','',''])}`;
+  if (step===4) body = Object.entries(CHK).map(([g,items])=>`<h3 style="margin-top:14px">${g}</h3>${items.map(it=>{const k=g+'|'+it;return `<label class="chk" style="font-weight:400;font-size:16px"><input type="checkbox" data-c="${esc(k)}" ${p.chk[k]?'checked':''}> ${esc(it)}</label>`}).join('')}`).join('');
+  if (step===5) body = `<h3>Sponsorship tiers</h3>${editor('spons',[{h:'Tier',ph:'Gold'},{h:'Value (RM)',t:'n'},{h:'Benefits',ph:'Logo on banner, booth, MC mention'}],['',0,''])}
+    <h3 style="margin-top:22px">Promotion timeline</h3>${editor('promo',[{h:'When',ph:'Week −4'},{h:'Activity / material',ph:'Teaser poster on school page'},{h:'AIDA stage',t:'s',o:['Attention','Interest','Desire','Action']}],['','','Attention'])}`;
+  if (step===6){
+    const r = readiness(), top = p.risks.slice().sort((a,b)=>b[1]*b[2]-a[1]*a[2]).slice(0,3);
+    body = `<div class="f2" style="margin-bottom:18px"><div class="stat">Plan readiness<b style="color:${r.score>=80?'var(--ok)':r.score>=50?'var(--warn)':'var(--red)'}">${r.score}%</b></div><div class="stat">Budget balance<b>${RM(sum(p.income)-sum(p.expense)*(1+(+p.cont||0)/100))}</b></div><div class="stat">Highest risk<b>${top[0]?esc(top[0][0]||'—'):'—'}</b></div></div>
+    ${r.todo.length?`<div class="act"><b>To strengthen your plan</b><ul class="pts">${r.todo.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'<div class="act"><b>All sections complete.</b> Review it with your group, then submit.</div>'}
+    <div class="row" style="margin:14px 0"><button class="btn" id="copy">Copy plan as text</button><button class="btn p" id="dl">Download plan (.txt)</button><span id="smsg" class="small mute">Send the file to your lecturer at azlankamal@uitm.edu.my, or as your lecturer instructs.</span></div>
+    <pre class="out" id="out">${esc(planText())}</pre>`;
+  }
+  v.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="margin:0">Event planner</h2><p class="mute" style="margin:4px 0 12px">Build your group project plan step by step. It saves as you type.</p></div>
+   <div class="row"><select id="tpl" aria-label="Load a template" style="width:auto"><option value="">Load a template…</option>${Object.entries(C.templates).map(([k,t])=>`<option value="${k}">${esc(t.name)}</option>`).join('')}</select><button class="btn s" id="clr">Start blank</button></div></div>
+   <div id="confirm"></div>
+   <nav class="steps">${STEPS.map((s,i)=>`<button data-s="${i}" aria-current="${i===step}">${i+1}. ${s}</button>`).join('')}</nav>${body}
+   <div class="row" style="margin-top:22px;justify-content:space-between">${step>0?`<button class="btn" data-s="${step-1}">← ${STEPS[step-1]}</button>`:'<span></span>'}${step<6?`<button class="btn p" data-s="${step+1}">${STEPS[step+1]} →</button>`:''}</div>`;
+}
+function readiness(){
+  const p=P(), todo=[]; let s=0;
+  const basics=['name','type','cat','target','size','date','venue','mission','objectives'].filter(k=>String(p[k]||'').trim()).length; s+=basics/9*20; if(basics<9) todo.push('Fill in every field in Basics, including date and venue.');
+  const inc=sum(p.income), exp=sum(p.expense); if(exp>0&&inc>=exp*(1+(+p.cont||0)/100)) s+=15; else todo.push('Balance the budget: income should cover costs plus contingency.');
+  const rk=p.risks.filter(r=>r[0]&&r[4]).length; s+=Math.min(rk,6)/6*20; if(rk<6) todo.push(`Add at least 6 hazards with control measures (now ${rk}).`);
+  const sh=p.sheet.filter(r=>r[0]&&r[1]).length; s+=Math.min(sh,6)/6*15; if(sh<6) todo.push(`Add at least 6 run-sheet items (now ${sh}).`);
+  const tot=Object.values(CHK).flat().length, ck=Object.values(p.chk).filter(Boolean).length; s+=ck/tot*20; if(ck<tot) todo.push(`Tick off the logistics checklist (${ck}/${tot} done).`);
+  const sp=p.spons.filter(r=>r[0]).length, pr=p.promo.filter(r=>r[1]).length; if(sp>=1&&pr>=4) s+=10; else todo.push('Add at least one sponsor tier and four promotion activities.');
+  return {score:Math.round(s), todo};
+}
+function planText(){
+  const p=P(), L=[];
+  L.push(`EVENT PLAN: ${p.name||'(untitled)'}`, `Type: ${p.type} | Level: ${p.cat} | Target: ${p.target} | Size: ${p.size}`, `Date: ${p.date} | Venue: ${p.venue}`, '', `Mission: ${p.mission}`, 'Objectives:', ...String(p.objectives||'').split('\n').filter(Boolean).map(o=>'  - '+o), '');
+  L.push('BUDGET', ...p.income.filter(r=>r[0]).map(r=>`  + ${r[0]}: ${RM(r[1])}`), ...p.expense.filter(r=>r[0]).map(r=>`  - ${r[0]}: ${RM(r[1])}`), `  Contingency ${p.cont}%, balance ${RM(sum(p.income)-sum(p.expense)*(1+(+p.cont||0)/100))}`, '');
+  L.push('RISKS (score = L x C)', ...p.risks.filter(r=>r[0]).sort((a,b)=>b[1]*b[2]-a[1]*a[2]).map(r=>`  [${r[1]*r[2]}] ${r[0]} -> ${r[4]}`), '');
+  L.push('RUN SHEET', ...p.sheet.filter(r=>r[0]).map(r=>`  ${r[0]}  ${r[1]} (${r[2]})`), '');
+  L.push('SPONSORS', ...p.spons.filter(r=>r[0]).map(r=>`  ${r[0]} ${RM(r[1])}: ${r[2]}`), '', 'PROMOTION', ...p.promo.filter(r=>r[1]).map(r=>`  ${r[0]}: ${r[1]} [${r[2]}]`));
+  return L.join('\n');
+}
+const pv = $('#v-planner');
+pv.addEventListener('input', e=>{
+  const el=e.target, p=P();
+  if (el.dataset.f){ p[el.dataset.f]=el.value; save(); return; }
+  if (el.dataset.be){ p.be[el.dataset.be]=el.value; save(); return; }
+  if (el.id==='cont'){ p.cont=el.value; save(); return; }
+  if (el.dataset.k && el.tagName==='INPUT'){ p[el.dataset.k][+el.dataset.i][+el.dataset.j]=el.type==='number'?+el.value:el.value; save(); }
+});
+pv.addEventListener('change', e=>{
+  const el=e.target, p=P();
+  if (el.dataset.c!=null){ p.chk[el.dataset.c]=el.checked; save(); return; }
+  if (el.id==='tpl' && el.value){ const k=el.value; el.value='';
+    $('#confirm').innerHTML=`<div class="act row" style="justify-content:space-between"><span>Replace your current plan with the “${esc(C.templates[k].name)}” template?</span><span class="row"><button class="btn s p" id="yes">Replace</button><button class="btn s" id="no">Cancel</button></span></div>`;
+    $('#yes').onclick=()=>{ const t=JSON.parse(JSON.stringify(C.templates[k])); t.risks=t.risks.map(r=>[r[0],r[1],r[2],'',r[3]]); S.plan=Object.assign(blankPlan(),t); save(); renderPlanner(); };
+    $('#no').onclick=()=>$('#confirm').innerHTML=''; return; }
+  if (el.dataset.k && el.tagName==='SELECT'){ p[el.dataset.k][+el.dataset.i][+el.dataset.j]=el.value; save(); renderPlanner(); return; }
+  if (el.dataset.k || el.dataset.be || el.id==='cont'){ if(el.dataset.k==='sheet') p.sheet.sort((a,b)=>String(a[0]).localeCompare(String(b[0]))); if(step===1||step===3) renderPlanner(); }
+});
+pv.addEventListener('click', async e=>{
+  const b=e.target.closest('button'); if(!b) return; const p=P();
+  if (b.dataset.s!=null){ step=+b.dataset.s; renderPlanner(); pv.scrollIntoView({block:'start'}); return; }
+  if (b.dataset.add){ p[b.dataset.add].push(JSON.parse(b.dataset.row)); save(); renderPlanner(); return; }
+  if (b.dataset.del){ p[b.dataset.del].splice(+b.dataset.i,1); save(); renderPlanner(); return; }
+  if (b.id==='clr'){ $('#confirm').innerHTML=`<div class="act row" style="justify-content:space-between"><span>Clear the whole plan and start blank?</span><span class="row"><button class="btn s p" id="yes2">Clear</button><button class="btn s" id="no2">Cancel</button></span></div>`; return; }
+  if (b.id==='yes2'){ S.plan=blankPlan(); step=0; save(); renderPlanner(); return; }
+  if (b.id==='no2'){ $('#confirm').innerHTML=''; return; }
+  if (b.id==='copy'){ try{ await navigator.clipboard.writeText(planText()); b.textContent='Copied ✓'; }catch(err){ b.textContent='Select the text below to copy'; } return; }
+  if (b.id==='dl'){ const blob=new Blob([planText()],{type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download=('SED696 event plan '+(String(p.name||'').replace(/[^A-Za-z0-9 _-]/g,'').trim()||'draft')+'.txt'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); $('#smsg').textContent='Downloaded. Email the file to azlankamal@uitm.edu.my.'; return; }
+  if (b.id==='submit'){ b.disabled=true; $('#smsg').textContent='Submitting…';
+    try{ await db.collection('plans').doc(uid).set({text:planText(), name:String(p.name||'').slice(0,120), score:readiness().score, at:Date.now()}); $('#smsg').textContent='Submitted. Your lecturer can now see this version; submit again after changes.'; }
+    catch(err){ $('#smsg').textContent='Could not submit — you may need contributor access to this app. Ask your lecturer.'; }
+    b.disabled=false; }
+});
+
+/* ---------- Hub ---------- */
+const H = {news:[], qa:{}, replies:{}, scores:{}, plans:{}, names:{}};
+async function names(ids){ if(!user||!ids.length) return; try{ const ps=await user.profiles(ids); ids.forEach(id=>H.names[id]=(ps[id]&&ps[id].name)||'Student'); }catch(e){} }
+const nm = id => H.names[id] || 'Student';
+const when = t => t ? new Date(t).toLocaleDateString('en-MY',{day:'numeric',month:'short'}) : '';
+function renderHub(){
+  const v=$('#v-hub');
+  const done=T.filter(t=>cleared(t.id)).length, studied=Object.keys(S.studied).length, tried=Object.keys(S.best).length;
+  v.innerHTML = `<h2>Course hub</h2>
+  <div class="hub"><div>
+   <div class="box"><h3>Your progress</h3><p style="margin:0 0 6px"><b>${done}</b> of ${T.length} hurdles cleared · ${studied} topics studied · ${tried} quizzes attempted</p>
+    <p class="note" style="margin:0">Progress is saved in this browser on this device. Use the same device and browser to keep it.</p></div>
+   <div class="box"><h3>Assessment</h3><div class="tl">${C.assess.map(a=>`<div><span class="wk">Wk ${a.w}</span><span><b>${a.name} · ${a.pct}%</b> <span class="tag">${a.clo}</span>${a.pass?`<span class="tag">Pass mark ${a.pass}</span>`:''}<br><span class="small">${esc(a.d)}</span></span></div>`).join('')}</div></div>
+   <div class="box"><h3>Contact your lecturer</h3><p class="small" style="margin:0">${esc(C.course.lecturer)} · azlankamal@uitm.edu.my<br>Send your event plan from the Event planner (Download plan), or follow your lecturer’s instructions.</p></div>
+  </div><div>
+   <div class="box"><h3>Course learning outcomes</h3>${C.clos.map(c=>`<p style="margin:.5em 0"><b>${c[0]}</b> ${esc(c[1])}<br><span class="small mute">${esc(c[2])}</span></p>`).join('')}</div>
+   <div class="box"><h3>Course information</h3><p class="small" style="margin:0 0 8px">${esc(C.course.description||'')}</p>
+    <p class="small" style="margin:0 0 8px"><b>${esc(C.course.credits)} credits</b> · SLT ${esc(C.course.slt)} · ${esc(C.course.weeks)} weeks · Resource person: ${esc(C.course.lecturer)}</p>
+    <p class="small" style="margin:0 0 4px"><b>Recommended texts</b></p><ul class="small" style="margin:0;padding-left:1.2em">${(C.texts||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  </div></div>`;
+}
+$('#v-hub').addEventListener('click', async e=>{
+  const b=e.target.closest('button'); if(!b||!db) return;
+  try{
+    if (b.id==='post'){ const t=$('#nw').value.trim().slice(0,1000); if(!t) return; b.disabled=true; await db.collection('news').doc('n'+Date.now()).set({text:t,at:Date.now()}); }
+    if (b.dataset.dn){ await db.collection('news').doc(b.dataset.dn).delete(); }
+    if (b.id==='ask'){ const t=$('#qq').value.trim().slice(0,600); if(!t) return; b.disabled=true;
+      const mine=(H.qa[uid]&&H.qa[uid].items)||[]; await db.collection('qa').doc(uid).set({items:[...mine,{id:uid.slice(0,8)+Date.now(),text:t,at:Date.now()}].slice(-20)}); }
+    if (b.dataset.dq){ const mine=((H.qa[uid]&&H.qa[uid].items)||[]).filter(x=>x.id!==b.dataset.dq); await db.collection('qa').doc(uid).set({items:mine}); }
+    if (b.dataset.rp){ const inp=$(`[data-rq="${CSS.escape(b.dataset.rp)}"]`); const t=inp.value.trim().slice(0,1000); if(!t) return; await db.collection('replies').doc(b.dataset.rp).set({text:t,at:Date.now()}); }
+  }catch(err){ b.disabled=false; b.textContent='Not allowed — check your access'; }
+});
+async function pushScore(){
+  if(!db||!uid) return;
+  const pts=points(); if(H.scores[uid] && H.scores[uid].pts===pts) return;
+  try{ await db.collection('scores').doc(uid).set({pts,studied:Object.keys(S.studied).length,at:Date.now()}); }catch(e){}
+}
+function listen(path, fn){
+  try{ db.collection(path).onSnapshot(snap=>{ Promise.resolve(fn(snap.docs)).then(()=>{ if(route()==='hub') renderHub(); }); }, ()=>{}); }catch(e){}
+}
+
+/* ---------- Routing and start ---------- */
+const route = () => { const h=location.hash.slice(1); if(/^slides(-t\d+)?$/.test(h)) return 'slides'; return /^t\d+$/.test(h)?'learn':(['learn','quiz','planner','hub'].includes(h)?h:'learn'); };
+function show(){
+  const r=route(), h=location.hash.slice(1);
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='v-'+r));
+  document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current', a.getAttribute('href')==='#'+r));
+  if(r==='slides'){ const m=h.match(/^slides-(t\d+)$/); renderSlides(m?SLMAP[m[1]]:null); }
+  if(r==='learn') renderLearn(/^t\d+$/.test(h)&&T.some(t=>t.id===h)?h:null);
+  if(r==='quiz') renderQuiz();
+  if(r==='planner') renderPlanner();
+  if(r==='hub') renderHub();
+}
+window.addEventListener('hashchange', show);
+show();
+
+}
+</script>
+</body>
+</html>
